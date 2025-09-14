@@ -1,0 +1,117 @@
+-- =========================
+-- TABLE CREATION
+-- =========================
+
+CREATE TABLE Departments (
+    dept_id INT AUTO_INCREMENT PRIMARY KEY,
+    dept_name VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE Doctors (
+    doctor_id INT AUTO_INCREMENT PRIMARY KEY,
+    full_name VARCHAR(100) NOT NULL,
+    specialization VARCHAR(100),
+    phone VARCHAR(15),
+    email VARCHAR(100),
+    dept_id INT,
+    FOREIGN KEY (dept_id) REFERENCES Departments(dept_id)
+);
+
+CREATE TABLE Patients (
+    patient_id INT AUTO_INCREMENT PRIMARY KEY,
+    full_name VARCHAR(100) NOT NULL,
+    dob DATE,
+    gender ENUM('Male','Female','Other'),
+    phone VARCHAR(15),
+    address VARCHAR(200)
+);
+
+CREATE TABLE Appointments (
+    appointment_id INT AUTO_INCREMENT PRIMARY KEY,
+    patient_id INT,
+    doctor_id INT,
+    appointment_date DATE,
+    appointment_time TIME,
+    status ENUM('Scheduled','Completed','Cancelled'),
+    FOREIGN KEY (patient_id) REFERENCES Patients(patient_id),
+    FOREIGN KEY (doctor_id) REFERENCES Doctors(doctor_id)
+);
+
+CREATE TABLE MedicalRecords (
+    record_id INT AUTO_INCREMENT PRIMARY KEY,
+    patient_id INT,
+    diagnosis VARCHAR(200),
+    treatment TEXT,
+    record_date DATE,
+    FOREIGN KEY (patient_id) REFERENCES Patients(patient_id)
+);
+
+CREATE TABLE Bills (
+    bill_id INT AUTO_INCREMENT PRIMARY KEY,
+    patient_id INT,
+    amount DECIMAL(10,2),
+    bill_date DATE,
+    status ENUM('Paid','Unpaid','Pending'),
+    FOREIGN KEY (patient_id) REFERENCES Patients(patient_id)
+);
+
+-- =========================
+-- INSERT SAMPLE DATA
+-- =========================
+
+INSERT INTO Departments (dept_name) VALUES
+('Cardiology'),
+('Neurology'),
+('Orthopedics'),
+('Pediatrics');
+
+INSERT INTO Doctors (full_name, specialization, phone, email, dept_id) VALUES
+('Dr. John Smith', 'Cardiologist', '1112223333', 'john.smith@hospital.com', 1),
+('Dr. Sarah Lee', 'Neurologist', '2223334444', 'sarah.lee@hospital.com', 2),
+('Dr. David Kim', 'Orthopedic Surgeon', '3334445555', 'david.kim@hospital.com', 3),
+('Dr. Emily Clark', 'Pediatrician', '4445556666', 'emily.clark@hospital.com', 4);
+
+INSERT INTO Patients (full_name, dob, gender, phone, address) VALUES
+('Alice Johnson', '1990-05-14', 'Female', '5551234567', '123 Main St, New York'),
+('Bob Smith', '1985-08-20', 'Male', '5559876543', '456 Oak St, Los Angeles'),
+('Charlie Brown', '2000-12-01', 'Male', '5555678901', '789 Pine St, Chicago');
+
+INSERT INTO Appointments (patient_id, doctor_id, appointment_date, appointment_time, status) VALUES
+(1, 1, '2023-09-01', '10:00:00', 'Completed'),
+(2, 2, '2023-09-05', '14:00:00', 'Cancelled'),
+(3, 4, '2023-09-10', '09:30:00', 'Scheduled');
+
+INSERT INTO MedicalRecords (patient_id, diagnosis, treatment, record_date) VALUES
+(1, 'High Blood Pressure', 'Prescribed medication', '2023-09-01'),
+(2, 'Migraine', 'Advised lifestyle changes', '2023-09-05'),
+(3, 'Flu', 'Rest and hydration', '2023-09-10');
+
+INSERT INTO Bills (patient_id, amount, bill_date, status) VALUES
+(1, 250.00, '2023-09-01', 'Paid'),
+(2, 150.00, '2023-09-05', 'Unpaid'),
+(3, 100.00, '2023-09-10', 'Pending');
+
+-- =========================
+-- SELECT QUERIES (OUTPUT)
+-- =========================
+
+-- Show all patients
+SELECT * FROM Patients;
+
+-- Show all doctors
+SELECT * FROM Doctors;
+
+-- Show all appointments
+SELECT * FROM Appointments;
+
+-- Show unpaid or pending bills
+SELECT P.full_name, B.amount, B.status
+FROM Bills B
+JOIN Patients P ON B.patient_id = P.patient_id
+WHERE B.status <> 'Paid';
+
+-- Department-wise doctor count
+SELECT Dep.dept_name, COUNT(D.doctor_id) AS DoctorCount
+FROM Departments Dep
+LEFT JOIN Doctors D ON Dep.dept_id = D.dept_id
+GROUP BY Dep.dept_name;
